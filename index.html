@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> SAUDI ARABIA Digital Mega Portal — Centralized Directory & AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the digital theme */
+        :root {
+            --primary-dark: #101827; /* Darker background */
+            --secondary-dark: #1f2937; /* Card background */
+            --accent-green: #10b981; /* Tailwind Emerald 500 */
+            --blue-glow: #3b82f6; /* Tailwind Blue 500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-dark);
+            color: #d1d5db; /* Light gray text */
+            line-height: 1.6;
+        }
+        /* Style for the icon container to give them the accent color */
+        .card-icon-container svg {
+            color: var(--accent-green);
+        }
+
+        /* Digital Glow Effect for Cards */
+        .card-link:hover {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); /* Green Glow */
+            transform: translateY(-3px);
+            background-color: #263445;
+        }
+
+        /* Custom scrollbar for chat window */
+        #chat-response::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-response::-webkit-scrollbar-thumb {
+            background: var(--accent-green);
+            border-radius: 3px;
+        }
+        #chat-response::-webkit-scrollbar-track {
+            background: var(--secondary-dark);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <div class="bg-gray-900 shadow-xl border-b border-emerald-500/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-center tracking-tight text-emerald-400 drop-shadow-lg">
+                🇸🇦 KSA Digital Mega Portal
+            </h1>
+            <p class="text-center text-xl text-gray-400 mt-2 mb-4">
+                <span class="text-white font-semibold">مرحباً بكم في البوابة السعودية الكبرى. جميع الخدمات الحكومية والمالية في مكان واحد.</span>
+                <span class="block mt-1 text-sm sm:text-base">Your centralized access point for all government, finance, and services.</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div class="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl border border-blue-500/30 mb-10">
+            <h2 class="text-2xl font-semibold text-blue-400 mb-4 flex items-center">
+                <i data-lucide="brain-circuit" class="w-6 h-6 mr-3"></i>
+                Generative AI Assistant (Ask the Web)
+            </h2>
+            <p class="text-sm text-gray-400 mb-4">
+                Ask any question about Saudi government, finance, Vision 2030, or services. Powered by Gemini and Google Search.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 mb-4">
+                <input type="text" id="ai-query-input" placeholder="e.g., What is the latest on NEOM? or How do I renew my iqama?"
+                        class="flex-grow p-3 bg-gray-900 border border-blue-500 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <button id="ask-ai-btn" onclick="askAi()"
+                        class="bg-blue-600 text-white font-medium py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-300 flex items-center justify-center disabled:opacity-50">
+                    <i data-lucide="search" class="w-5 h-5 mr-2"></i>
+                    Ask AI
+                </button>
+            </div>
+
+            <div id="ai-status" class="text-center py-4 text-sm text-gray-400 hidden">
+                <div class="flex items-center justify-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generating grounded response...
+                </div>
+            </div>
+
+            <div id="chat-response" class="mt-4 p-4 bg-gray-900 rounded-lg border border-gray-700 max-h-72 overflow-y-auto text-sm">
+                <p class="text-gray-500">The AI assistant is ready. Ask a question to receive a web-grounded answer.</p>
+            </div>
+            
+            <div id="citations" class="mt-2 text-xs text-gray-400">
+                </div>
+        </div>
+        <div class="mb-8">
+            <h2 class="text-2xl font-semibold text-emerald-400 mb-4 flex items-center">
+                <i data-lucide="list-checks" class="w-6 h-6 mr-3"></i>
+                Directory Filter | فلترة الخدمات
+            </h2>
+            <input type="text" id="search-input" onkeyup="filterCards()" placeholder="Filter services by name or keyword (e.g., 'tax', 'visa', 'snb')."
+                    class="w-full p-3 bg-gray-900 border border-emerald-500 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition duration-200">
+        </div>
+
+        <div id="content-area">
+
+            <h2 id="government-public-services" class="text-xl font-medium text-blue-300 border-b border-gray-700 pb-2 mb-4 mt-6">
+                <i data-lucide="landmark" class="inline-block w-5 h-5 mr-2"></i> Government & Public Services | خدمات حكومية
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-grid">
+                <a href="https://absher.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Absher, identity, passport, visa, moiv, moi, saudi government">
+                    <span class="card-icon-container mr-4"><i data-lucide="key-round" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Absher (Identity Services)</span>
+                </a>
+                <a href="https://mci.gov.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="commerce, business, ministry, mci, commercial">
+                    <span class="card-icon-container mr-4"><i data-lucide="briefcase" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Ministry of Commerce</span>
+                </a>
+                <a href="https://splonline.com.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="post, post office, spl, delivery, mail">
+                    <span class="card-icon-container mr-4"><i data-lucide="mail-open" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Saudi Post (SPL)</span>
+                </a>
+                <a href="https://ta.sdaia.gov.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="tawakkalna, health, safety, permits, sdaia">
+                    <span class="card-icon-container mr-4"><i data-lucide="shield-check" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Tawakkalna (Safety/Health)</span>
+                </a>
+                <a href="https://sdaia.gov.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="AI, data, artificial intelligence, authority">
+                    <span class="card-icon-container mr-4"><i data-lucide="cpu" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">SDAIA (AI Authority)</span>
+                </a>
+                <a href="https://zatca.gov.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="tax, vat, customs, zatca, zaka">
+                    <span class="card-icon-container mr-4"><i data-lucide="dollar-sign" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">ZATCA (Tax & Customs)</span>
+                </a>
+                <a href="https://www.najiz.sa/en/pages/default.aspx" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="najiz, justice, courts, judicial, legal services, MOJ">
+                    <span class="card-icon-container mr-4"><i data-lucide="scale" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Najiz (Judicial Services)</span>
+                </a>
+                <a href="https://www.redsea.sa/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Red Sea Global, projects, NEOM, giga-project, vision 2030">
+                    <span class="card-icon-container mr-4"><i data-lucide="lightbulb" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Red Sea Global (Vision 2030 Projects)</span>
+                </a>
+            </div>
+
+            <h2 id="finance-banking" class="text-xl font-medium text-blue-300 border-b border-gray-700 pb-2 mb-4 mt-6">
+                <i data-lucide="wallet" class="inline-block w-5 h-5 mr-2"></i> Finance & Banking | المال والمصارف
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-grid">
+                <a href="https://www.alrajhibank.com.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Al Rajhi, bank, banking, retail">
+                    <span class="card-icon-container mr-4"><i data-lucide="banknote" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Al Rajhi Bank</span>
+                </a>
+                <a href="https://www.sabb.com" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="SABB, HSBC, bank, corporate">
+                    <span class="card-icon-container mr-4"><i data-lucide="credit-card" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">SABB Bank</span>
+                </a>
+                <a href="https://www.stcpay.com" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="stc pay, wallet, digital, transfer">
+                    <span class="card-icon-container mr-4"><i data-lucide="smartphone" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">STC Pay (Digital Wallet)</span>
+                </a>
+                <a href="https://www.alahli.com/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="snb, national bank, alahli, commercial">
+                    <span class="card-icon-container mr-4"><i data-lucide="building-2" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Saudi National Bank (SNB)</span>
+                </a>
+                <a href="https://www.pif.gov.sa/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="PIF, investment, sovereign, wealth, fund">
+                    <span class="card-icon-container mr-4"><i data-lucide="factory" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">PIF (Sovereign Wealth Fund)</span>
+                </a>
+                <a href="https://www.tadawul.com.sa/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="tadawul, stock exchange, shares, trading, market">
+                    <span class="card-icon-container mr-4"><i data-lucide="trending-up" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Tadawul (Stock Exchange)</span>
+                </a>
+                <a href="https://www.riyadbank.com/en/" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="riyad bank, banking, retail">
+                    <span class="card-icon-container mr-4"><i data-lucide="piggy-bank" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Riyad Bank</span>
+                </a>
+                <a href="https://www.alawwalbank.com/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="alawwal bank, saib, saudi investment bank">
+                    <span class="card-icon-container mr-4"><i data-lucide="combine" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">The Saudi Investment Bank (SAIB)</span>
+                </a>
+                <a href="https://www.westernunion.com/sa/en/home.html" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="western union, money transfer, remittance, quick pay">
+                    <span class="card-icon-container mr-4"><i data-lucide="globe" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Western Union KSA (Money Transfer)</span>
+                </a>
+            </div>
+
+            <h2 id="health-welfare" class="text-xl font-medium text-blue-300 border-b border-gray-700 pb-2 mb-4 mt-6">
+                <i data-lucide="hospital" class="inline-block w-5 h-5 mr-2"></i> Health & Welfare | الصحة والضمان
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-grid">
+                <a href="https://www.moh.gov.sa/en/Pages/Default.aspx" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="moh, health, ministry, hospital, medical">
+                    <span class="card-icon-container mr-4"><i data-lucide="heart-pulse" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Ministry of Health (MoH)</span>
+                </a>
+                <a href="https://www.gosi.gov.sa/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="gosi, social insurance, retirement, pension">
+                    <span class="card-icon-container mr-4"><i data-lucide="hand-heart" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">GOSI (Social Insurance)</span>
+                </a>
+                <a href="https://www.cchi.gov.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="cchi, insurance, health, medical, regulator">
+                    <span class="card-icon-container mr-4"><i data-lucide="life-buoy" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">CCHI (Health Insurance)</span>
+                </a>
+            </div>
+
+            <h2 id="travel-transport" class="text-xl font-medium text-blue-300 border-b border-gray-700 pb-2 mb-4 mt-6">
+                <i data-lucide="plane" class="inline-block w-5 h-5 mr-2"></i> Travel & Transport | السفر والمواصلات
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-grid">
+                <a href="https://www.saudia.com/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="saudia, airline, flights, booking">
+                    <span class="card-icon-container mr-4"><i data-lucide="plane" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Saudia Airlines</span>
+                </a>
+                <a href="https://www.riyadhairports.com" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="riyadh airport, flight, terminal, travel">
+                    <span class="card-icon-container mr-4"><i data-lucide="package-open" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Riyadh Airport (RUH)</span>
+                </a>
+                <a href="https://riyadhmetro.sa" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="riyadh metro, train, public transport">
+                    <span class="card-icon-container mr-4"><i data-lucide="subway" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Riyadh Metro</span>
+                </a>
+                <a href="https://uber.com" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="uber, taxi, ride share, transport">
+                    <span class="card-icon-container mr-4"><i data-lucide="car" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Uber KSA (Ride-Share)</span>
+                </a>
+                <a href="https://www.careem.com/en-sa/" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="careem, taxi, ride share, transport, delivery">
+                    <span class="card-icon-container mr-4"><i data-lucide="car-front" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Careem KSA (Ride/Delivery)</span>
+                </a>
+                <a href="https://www.booking.com/city/sa/jeddah.en-gb.html" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="booking.com, hotels, flights, travel, accommodation">
+                    <span class="card-icon-container mr-4"><i data-lucide="door-open" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Booking.com (Accommodation)</span>
+                </a>
+            </div>
+
+            <h2 id="dining-delivery-maps" class="text-xl font-medium text-blue-300 border-b border-gray-700 pb-2 mb-4 mt-6">
+                <i data-lucide="map-pin" class="inline-block w-5 h-5 mr-2"></i> Maps, Dining & Delivery | الخرائط وتوصيل الطلبات
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-grid">
+                <a href="https://maps.google.com/maps?q=riyadh+saudi+arabia" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="google maps, routes, navigation, directions, traffic">
+                    <span class="card-icon-container mr-4"><i data-lucide="route" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Google Maps (Directions & Traffic)</span>
+                </a>
+                <a href="https://www.hungerstation.com/" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="hungerstation, food delivery, restaurants, order, dining">
+                    <span class="card-icon-container mr-4"><i data-lucide="utensils" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">HungerStation (Food Delivery)</span>
+                </a>
+                <a href="https://jahez.net/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="jahez, food delivery, restaurant, order, meals">
+                    <span class="card-icon-container mr-4"><i data-lucide="package" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Jahez (Food Delivery)</span>
+                </a>
+                <a href="https://thechefs.sa/en/" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="the chefs, fine dining, restaurant booking, reservation">
+                    <span class="card-icon-container mr-4"><i data-lucide="chef-hat" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">The Chefs (Dining Reservations)</span>
+                </a>
+                <a href="https://www.talabat.com/sa/en" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="talabat, food delivery, grocery, restaurant, order">
+                    <span class="card-icon-container mr-4"><i data-lucide="milk" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Talabat (Delivery & Grocery)</span>
+                </a>
+            </div>
+
+            <h2 id="hotels-accommodation" class="text-xl font-medium text-blue-300 border-b border-gray-700 pb-2 mb-4 mt-6">
+                <i data-lucide="hotel" class="inline-block w-5 h-5 mr-2"></i> Major Hotels & Accommodation | الفنادق والإقامة
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-grid">
+                <a href="https://www.ritzcarlton.com/en/hotels/ruhsa-the-ritz-carlton-riyadh" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Ritz-Carlton, Riyadh, luxury hotel, accommodation">
+                    <span class="card-icon-container mr-4"><i data-lucide="building-2" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">The Ritz-Carlton, Riyadh</span>
+                </a>
+                <a href="https://www.fourseasons.com/riyadh/" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Four Seasons, Riyadh, Kingdom Centre, hotel">
+                    <span class="card-icon-container mr-4"><i data-lucide="star" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Four Seasons Hotel Riyadh</span>
+                </a>
+                <a href="https://www.jumeirah.com/en/stay/saudi-arabia/qasr-al-sharq-jeddah" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Jumeirah, Jeddah, luxury hotel, Qasr Al Sharq">
+                    <span class="card-icon-container mr-4"><i data-lucide="anchor" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Jumeirah, Jeddah</span>
+                </a>
+                <a href="https://www.marriott.com/hotels/travel/jnbjw-jabal-omar-marriott-hotel-makkah/" class="card-link p-4 bg-gray-800 rounded-xl shadow-lg border-l-4 border-emerald-500 flex items-center transition duration-300" data-keywords="Marriott, Makkah, Mecca, Hajj, Umrah, hotel">
+                    <span class="card-icon-container mr-4"><i data-lucide="moon-star" class="w-6 h-6"></i></span>
+                    <span class="card-title text-gray-100 font-normal">Marriott Hotel Makkah</span>
+                </a>
+            </div>
+
+            </div>
+
+    </div>
+
+    <footer class="bg-gray-900 border-t border-emerald-500/50 mt-10 p-6 text-center text-gray-400">
+        <p class="mb-2">Developed By <b>Engineer Hassan Jatoi Al Sindhi</b></p>
+        <p class="mb-4 text-sm">📞 +92 308-3500829</p>
+        <a href="https://wa.me/923083500829" target="_blank"
+           class="inline-flex items-center bg-emerald-600 text-gray-900 font-bold py-2 px-4 rounded-lg hover:bg-emerald-500 transition duration-300 shadow-md">
+            Contact via WhatsApp
+            <i data-lucide="message-square-text" class="w-5 h-5 ml-2"></i>
+        </a>
+        <p class="mt-4 text-xs text-gray-600">Note: External links open in a new tab. Emoji icons replaced with Lucide for a modern interface.</p>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ----------------------------------------------------
+        // 1. Directory Filtering Logic (Original Functionality)
+        // ----------------------------------------------------
+
+        /**
+         * Filters the directory cards based on the search input value.
+         * Shows matching cards and their parent section headers (H2).
+         */
+        function filterCards() {
+            const input = document.getElementById('search-input');
+            const filter = input.value.toLowerCase().trim();
+            const cardLinks = document.querySelectorAll('.card-link');
+            const contentArea = document.getElementById('content-area');
+            const headers = contentArea.querySelectorAll('h2');
+            
+            // Map to track which header should be visible
+            const visibleHeaders = new Set();
+            
+            headers.forEach(h2 => h2.style.display = 'none');
+            
+            if (filter === '') {
+                // If search is empty, show all cards and headers normally
+                cardLinks.forEach(link => link.style.display = 'flex');
+                headers.forEach(h2 => h2.style.display = 'flex');
+                return;
+            }
+
+            // Search logic
+            cardLinks.forEach(link => {
+                const title = link.querySelector('.card-title').textContent.toLowerCase();
+                const keywords = link.getAttribute('data-keywords')?.toLowerCase() || '';
+                
+                if (title.includes(filter) || keywords.includes(filter)) {
+                    // Show matching card
+                    link.style.display = 'flex';
+                    
+                    // Find the closest H2 (section header)
+                    let currentElement = link.closest('.items-grid').previousElementSibling;
+                    while(currentElement && currentElement.tagName !== 'H2') {
+                        currentElement = currentElement.previousElementSibling;
+                    }
+
+                    if (currentElement && currentElement.tagName === 'H2') {
+                        visibleHeaders.add(currentElement);
+                    }
+                } else {
+                    // Hide non-matching card
+                    link.style.display = 'none';
+                }
+            });
+
+            // Show headers that have at least one visible card beneath them
+            visibleHeaders.forEach(h2 => h2.style.display = 'flex');
+        }
+
+        // ----------------------------------------------------
+        // 2. Generative AI Assistant Logic (Gemini API)
+        // ----------------------------------------------------
+
+        // Global Firebase and API variables (required for Canvas environment)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const apiKey = ""; // Leave as-is, Canvas provides API key at runtime
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        const aiQueryInput = document.getElementById('ai-query-input');
+        const askAiBtn = document.getElementById('ask-ai-btn');
+        const aiStatus = document.getElementById('ai-status');
+        const chatResponseDiv = document.getElementById('chat-response');
+        const citationsDiv = document.getElementById('citations');
+
+        const systemPrompt = "You are a helpful assistant specialized in providing accurate, up-to-date information about Saudi Arabia's government services, finance, and business landscape. Your tone is formal and professional. Always use Google Search grounding for real-time information and be concise. If asked in Arabic, respond in Arabic.";
+        
+        // Exponential backoff retry logic
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status !== 429) { // Not a rate limit error
+                        return response;
+                    }
+                    // Rate limit hit, wait for exponential backoff
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+            throw new Error("Max retries exceeded");
+        }
+
+        async function askAi() {
+            const userQuery = aiQueryInput.value.trim();
+            if (!userQuery) {
+                chatResponseDiv.innerHTML = '<p class="text-red-400">Please enter a question.</p>';
+                return;
+            }
+
+            // UI state: Loading
+            askAiBtn.disabled = true;
+            aiStatus.classList.remove('hidden');
+            chatResponseDiv.innerHTML = `<p class="text-gray-500">Generating response for: "${userQuery}"...</p>`;
+            citationsDiv.innerHTML = '';
+
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }], // Enable Google Search grounding
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, options);
+                const result = await response.json();
+                
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const text = candidate.content.parts[0].text;
+                    let sources = [];
+                    const groundingMetadata = candidate.groundingMetadata;
+
+                    if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                        sources = groundingMetadata.groundingAttributions
+                            .map(attribution => ({
+                                uri: attribution.web?.uri,
+                                title: attribution.web?.title,
+                            }))
+                            .filter(source => source.uri && source.title);
+                    }
+
+                    // Display AI response
+                    // Use a simple markdown parser for bold/italics
+                    const formattedText = text
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        .replace(/^- (.*)/gm, '<li class="ml-4 list-disc">$1</li>');
+
+                    chatResponseDiv.innerHTML = `<p class="whitespace-pre-wrap">${formattedText}</p>`;
+
+                    // Display Citations
+                    if (sources.length > 0) {
+                        const uniqueSources = Array.from(new Set(sources.map(s => s.uri)))
+                            .map(uri => sources.find(s => s.uri === uri));
+
+                        const citationHtml = uniqueSources.map((source, index) =>
+                            `<a href="${source.uri}" target="_blank" class="text-blue-400 hover:text-blue-300 underline mx-1">${index + 1}. ${source.title}</a>`
+                        ).join(' | ');
+
+                        citationsDiv.innerHTML = `<span class="font-bold text-emerald-400">Sources:</span> ${citationHtml}`;
+                    } else {
+                        citationsDiv.innerHTML = '<span class="text-gray-500">No external sources cited.</span>';
+                    }
+
+                } else {
+                    chatResponseDiv.innerHTML = '<p class="text-red-400">Error: Could not get a valid response from the AI. Please try a different query.</p>';
+                    citationsDiv.innerHTML = '';
+                }
+
+            } catch (error) {
+                console.error("AI Fetch Error:", error);
+                chatResponseDiv.innerHTML = '<p class="text-red-400">Connection Error. Please check your network or try again later.</p>';
+                citationsDiv.innerHTML = '';
+            } finally {
+                // UI state: Ready
+                askAiBtn.disabled = false;
+                aiStatus.classList.add('hidden');
+                lucide.createIcons(); // Re-render Lucide icons if any were added dynamically
+            }
+        }
+
+        // Add event listener for Enter key on the input field
+        aiQueryInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askAi();
+            }
+        });
+        
+        // Initial setup for Lucide icons in the static content
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
